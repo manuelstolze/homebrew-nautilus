@@ -1,0 +1,24 @@
+name: style
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  style:
+    runs-on: ubuntu-latest
+    steps:
+      # For a homebrew-* repository this also checks it out and taps it.
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+        with:
+          # The tap is private: without a token the action cannot fetch it.
+          token: ${{ github.token }}
+      - name: Check style
+        run: |
+          tap="$(brew --repository manuelstolze/nautilus)"
+          brew style "${tap}/Formula" "${tap}/scripts"
