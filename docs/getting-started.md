@@ -184,7 +184,16 @@ Lookout's [readiness checks](https://github.com/manuelstolze/nautilus-lookout/bl
 
 ## Your first change
 
-Ask for a readiness change, which makes the repository agent-ready:
+Ask for a readiness change, which makes the repository agent-ready. Start
+Claude Code in the deck and ask for it in your own words:
+
+```sh
+cd ~/nautilus
+claude "Use bridge-specify for a readiness request for shop-storefront."
+```
+
+Inside Herdr, one command opens that session for you; outside Herdr it stops
+with `not-in-herdr`:
 
 ```sh
 bridge specify shop-storefront --readiness
