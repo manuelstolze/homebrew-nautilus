@@ -181,3 +181,24 @@ its `needs_owner` list is empty. A `key-missing` item there means the key record
 is missing. `lookout check` checks the agent readiness of every repository in
 your catalog and saves the report; `lookout show` prints it again. See the
 Lookout's [readiness checks](https://github.com/manuelstolze/nautilus-lookout/blob/main/docs/readiness.md).
+
+## Your first change
+
+Ask for a readiness change, which makes the repository agent-ready:
+
+```sh
+bridge specify shop-storefront --readiness
+```
+
+The session drafts a specification and a plan from the Lookout's missing checks,
+and records them in your volume. You approve the specification and plan, then
+the task list. Only then can an agent implement the change. See
+[The life of a change](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/overview.md#the-life-of-a-change).
+
+## To delegate
+
+This section is optional: every step above works without Herdr. To hand an
+approved change to an agent that implements it in its own worktree, install
+[Herdr](https://herdr.dev) and run your session in the deck inside it. See the
+Bridge's [Herdr setup](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/herdr-setup.md)
+and [delegate](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/delegate.md).
