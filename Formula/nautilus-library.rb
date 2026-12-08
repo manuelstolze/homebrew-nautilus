@@ -11,7 +11,7 @@ class NautilusLibrary < Formula
 
   def install
     # Node does not strip types under node_modules, so the sources stay in libexec.
-    libexec.install buildpath.children.reject { |path| path.basename.to_s == ".brew_home" }
+    libexec.install buildpath.children.reject { |path| [".brew_home", ".git"].include?(path.basename.to_s) }
     cd libexec do
       system "npm", "ci", "--omit=dev"
     end
