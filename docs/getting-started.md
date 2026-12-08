@@ -211,3 +211,61 @@ approved change to an agent that implements it in its own worktree, install
 [Herdr](https://herdr.dev) and run your session in the deck inside it. See the
 Bridge's [Herdr setup](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/herdr-setup.md)
 and [delegate](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/delegate.md).
+
+## Second machine
+
+On each further machine, follow [Before you start](#before-you-start),
+[Install](#install), and [Set up your deck](#set-up-your-deck) as above. Then
+take the same records from their remotes instead of creating new ones:
+
+```sh
+charts catalog clone work --path ~/nautilus-data/charts/work --remote git@github.com:<owner>/<catalog-remote>.git
+library shelf clone work --path ~/nautilus-data/library/work --remote git@github.com:<owner>/<shelf-remote>.git
+```
+
+For each Logbook volume, clone it, then register it:
+
+```sh
+git clone git@github.com:<owner>/<volume-remote>.git ~/nautilus-data/logbook/private
+logbook init private ~/nautilus-data/logbook/private
+```
+
+Local paths stay on each machine, so record this machine's clone of each
+repository:
+
+```sh
+charts set shop-storefront --catalog work --local-path ~/code/shop-storefront
+```
+
+Agents claim changes under the machine's name, the lowercased host name. When
+that is not the name you want, set `NAUTILUS_MACHINE` in your shell profile, for
+example `export NAUTILUS_MACHINE=laptop`; see the Bridge's
+[environment variables](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/operations.md#environment-variables).
+
+## Where to go next
+
+Each module's repository and docs explain it in depth:
+
+- [nautilus-bridge](https://github.com/manuelstolze/nautilus-bridge): the
+  [overview](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/overview.md)
+  of the whole stack and the
+  [operations](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/operations.md)
+  guide.
+- [nautilus-charts](https://github.com/manuelstolze/nautilus-charts): the
+  [getting started](https://github.com/manuelstolze/nautilus-charts/blob/main/docs/getting-started.md)
+  and [structure](https://github.com/manuelstolze/nautilus-charts/blob/main/docs/structure.md).
+- [nautilus-logbook](https://github.com/manuelstolze/nautilus-logbook): the
+  [getting started](https://github.com/manuelstolze/nautilus-logbook/blob/main/docs/getting-started.md)
+  and [structure](https://github.com/manuelstolze/nautilus-logbook/blob/main/docs/structure.md).
+- [nautilus-library](https://github.com/manuelstolze/nautilus-library): the
+  [getting started](https://github.com/manuelstolze/nautilus-library/blob/main/docs/getting-started.md)
+  and [structure](https://github.com/manuelstolze/nautilus-library/blob/main/docs/structure.md).
+- [nautilus-lookout](https://github.com/manuelstolze/nautilus-lookout): the
+  [readiness checks](https://github.com/manuelstolze/nautilus-lookout/blob/main/docs/readiness.md)
+  and [structure](https://github.com/manuelstolze/nautilus-lookout/blob/main/docs/structure.md).
+
+Every command describes itself with `<command> describe --json`.
+
+To update, run `brew update` and `brew upgrade`. When a module tells you to run
+`git pull && npm ci`, that advice is for source checkouts: with Homebrew, run
+`brew upgrade` instead.
