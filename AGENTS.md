@@ -8,7 +8,10 @@ tags, outside any checkout. It is an install route, not a public release.
 ## Layout
 
 - `Formula/nautilus-<module>.rb`: one formula per module. It installs the source
-  tree into `libexec` and writes the `<module>` command.
+  tree into `libexec` and writes the `<module>` command. Every formula carries a
+  one-line caveat that points to `docs/getting-started.md` on `main`.
+- `docs/getting-started.md`: the guide from `brew install` to a first specified
+  change, for macOS only.
 - `scripts/bump`: pins a formula to a release tag.
 - `.github/workflows/style.yml`: runs `brew style`.
 
