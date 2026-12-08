@@ -32,9 +32,8 @@ You need:
 
 - **Homebrew** on macOS. See [brew.sh](https://brew.sh).
 - **SSH access to GitHub** with a key that can read the Nautilus repositories.
-  The tap and the [Bridge](https://github.com/manuelstolze/nautilus-bridge),
-  [Library](https://github.com/manuelstolze/nautilus-library), and
-  [Lookout](https://github.com/manuelstolze/nautilus-lookout) repositories are
+  The tap and the [Bridge](https://github.com/manuelstolze/nautilus-bridge) and
+  [Library](https://github.com/manuelstolze/nautilus-library) repositories are
   private, so some links in this guide open only with that access.
 - **Your code host's command line**, logged in: `gh auth login` for GitHub or
   `glab auth login` for GitLab. Agents open merge requests with it.
