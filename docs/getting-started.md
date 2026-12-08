@@ -25,3 +25,47 @@ details.
 - **Root rule**: a volume, catalog, or shelf must lie outside the folder its
   module is installed in. With Homebrew, keep them out of `$(brew --prefix)`, for
   example under `~/nautilus-data`.
+
+## Before you start
+
+You need:
+
+- **Homebrew** on macOS. See [brew.sh](https://brew.sh).
+- **SSH access to GitHub** with a key that can read the Nautilus repositories.
+  The tap and the [Bridge](https://github.com/manuelstolze/nautilus-bridge),
+  [Library](https://github.com/manuelstolze/nautilus-library), and
+  [Lookout](https://github.com/manuelstolze/nautilus-lookout) repositories are
+  private, so some links in this guide open only with that access.
+- **Your code host's command line**, logged in: `gh auth login` for GitHub or
+  `glab auth login` for GitLab. Agents open merge requests with it.
+- **Claude Code**, logged in, so that `claude auth status` reports
+  `loggedIn: true`. After the install below, run once:
+
+  ```sh
+  bridge settings --trust-repository on
+  ```
+
+  Claude then does not stop new worktrees at its trust question; see
+  [Claude and repository trust](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/herdr-setup.md#claude-and-repository-trust).
+
+To use Pi instead of Claude Code, see the Bridge's
+[Herdr setup](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/herdr-setup.md#harness-models).
+
+## Install
+
+Tap over SSH, trust the tap, and install the five formulas:
+
+```sh
+brew tap manuelstolze/nautilus ssh://git@github.com/manuelstolze/homebrew-nautilus.git
+brew trust --tap manuelstolze/nautilus
+brew install nautilus-bridge nautilus-charts nautilus-logbook nautilus-library nautilus-lookout
+```
+
+Then open a new shell, so that `bridge`, `charts`, `logbook`, `library`, and
+`lookout` are on your `PATH`. Check one:
+
+```sh
+bridge --version
+```
+
+The [README](../README.md#update) shows how to update and uninstall.
