@@ -143,3 +143,41 @@ cd ~/nautilus
 Start every agent session in the deck: run `claude` (or `pi`) from this folder.
 The deck links the Bridge's skills, such as `bridge-specify`, where the harness
 finds them; see [The deck](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/structure.md#the-deck).
+
+## Add your first repository
+
+Pick a code repository you have cloned, for example `~/code/shop-storefront`.
+Add it to your catalog with its local path, which must be the root of a Git
+repository:
+
+```sh
+charts add repository shop-storefront --catalog work \
+  --data '{"name":"Shop storefront","description":"Storefront web app."}' \
+  --local-path ~/code/shop-storefront
+```
+
+Then record its repository key in your volume:
+
+```sh
+logbook key add ABC --repo shop-storefront --volume private
+```
+
+A key is two to five uppercase letters or digits, starting with a letter.
+
+For a guided entry instead, start a session in the deck and ask for the
+`bridge-charts-onboard` skill. The Charts
+[structure](https://github.com/manuelstolze/nautilus-charts/blob/main/docs/structure.md)
+lists every entry field.
+
+## Smoke test
+
+```sh
+bridge prepare shop-storefront --json
+lookout check
+```
+
+`bridge prepare` reports the repository's ID, key, local path, and volume, and
+its `needs_owner` list is empty. A `key-missing` item there means the key record
+is missing. `lookout check` checks the agent readiness of every repository in
+your catalog and saves the report; `lookout show` prints it again. See the
+Lookout's [readiness checks](https://github.com/manuelstolze/nautilus-lookout/blob/main/docs/readiness.md).
