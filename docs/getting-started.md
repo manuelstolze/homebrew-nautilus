@@ -69,3 +69,77 @@ bridge --version
 ```
 
 The [README](../README.md#update) shows how to update and uninstall.
+
+## Set up your records
+
+Set up one Logbook volume, one Charts catalog, and one Library shelf, in that
+order. For each, either create a new one or take one you already keep in Git.
+
+Keep every data remote private: volumes, catalogs, and shelves describe your
+work, and a shelf can hold contacts. For a new one, first create an empty private
+repository on your code host, with no README and no first commit. Choose each
+local path outside the module's install folder (the root rule); the examples use
+`~/nautilus-data`. Replace the names, paths, and remotes with your own.
+
+### 1. A Logbook volume
+
+New volume: clone its empty remote, then register it. Without a remote, run only
+`logbook init`, and the volume stays on this machine.
+
+```sh
+git clone git@github.com:<owner>/<volume-remote>.git ~/nautilus-data/logbook/private
+logbook init private ~/nautilus-data/logbook/private
+```
+
+Existing volume: run the same two commands with its remote. `logbook init` has
+no remote option, so the clone comes first.
+
+See the Logbook's
+[getting started](https://github.com/manuelstolze/nautilus-logbook/blob/main/docs/getting-started.md).
+
+### 2. A Charts catalog
+
+New catalog, pushed to an empty remote:
+
+```sh
+charts catalog create work --path ~/nautilus-data/charts/work --remote git@github.com:<owner>/<catalog-remote>.git
+```
+
+Existing catalog:
+
+```sh
+charts catalog clone work --path ~/nautilus-data/charts/work --remote git@github.com:<owner>/<catalog-remote>.git
+```
+
+`charts catalog list` shows it. See the Charts
+[getting started](https://github.com/manuelstolze/nautilus-charts/blob/main/docs/getting-started.md).
+
+### 3. A Library shelf
+
+New shelf, pushed to an empty remote:
+
+```sh
+library shelf create work --path ~/nautilus-data/library/work --remote git@github.com:<owner>/<shelf-remote>.git
+```
+
+Existing shelf:
+
+```sh
+library shelf clone work --path ~/nautilus-data/library/work --remote git@github.com:<owner>/<shelf-remote>.git
+```
+
+`library shelf list` shows it. See the Library's
+[getting started](https://github.com/manuelstolze/nautilus-library/blob/main/docs/getting-started.md).
+
+## Set up your deck
+
+Create the deck, `~/nautilus` by default, and go there:
+
+```sh
+bridge deck init
+cd ~/nautilus
+```
+
+Start every agent session in the deck: run `claude` (or `pi`) from this folder.
+The deck links the Bridge's skills, such as `bridge-specify`, where the harness
+finds them; see [The deck](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/structure.md#the-deck).
