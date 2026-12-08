@@ -19,6 +19,10 @@ class NautilusLogbook < Formula
                                      PATH: "#{formula_opt_bin("node@26")}:${PATH}"
   end
 
+  def caveats
+    "Getting started: https://github.com/manuelstolze/homebrew-nautilus/blob/main/docs/getting-started.md"
+  end
+
   test do
     output = shell_output("#{bin}/logbook --version --json")
     assert_equal version.to_s, JSON.parse(output)["version"]

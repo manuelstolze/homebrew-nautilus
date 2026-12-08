@@ -20,6 +20,10 @@ class NautilusBridge < Formula
                                     NAUTILUS_BRIDGE_ROOT: opt_libexec
   end
 
+  def caveats
+    "Getting started: https://github.com/manuelstolze/homebrew-nautilus/blob/main/docs/getting-started.md"
+  end
+
   test do
     output = shell_output("#{bin}/bridge --version --json")
     assert_equal version.to_s, JSON.parse(output)["version"]

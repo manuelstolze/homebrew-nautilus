@@ -2,6 +2,8 @@
 
 Homebrew tap: formulas that install the Nautilus modules from their release tags.
 
+New here? Follow the [getting-started guide](docs/getting-started.md).
+
 | Formula | Command |
 | --- | --- |
 | `nautilus-bridge` | `bridge` |
@@ -24,6 +26,8 @@ brew install nautilus-bridge nautilus-charts nautilus-logbook nautilus-library n
 
 Homebrew asks for confirmation unless you pass `--yes`. `--build-from-source` is
 not needed.
+
+Next, set up your records and deck with the [getting-started guide](docs/getting-started.md).
 
 ## Update
 
