@@ -42,6 +42,21 @@ sha256=$(shasum -a 256 "${archive}" | awk '{print $1}') || fail "cannot hash ${u
 [[ ${sha256} =~ ^[0-9a-f]{64}$ ]] || fail "invalid sha256 for ${url}"
 
 awk -v url="${url}" -v sha256="${sha256}" '
+  in_bottle {
+    if ($0 == "  end") {
+      in_bottle = 0
+      skip_bottle_blank = 1
+    }
+    next
+  }
+  skip_bottle_blank {
+    skip_bottle_blank = 0
+    if ($0 == "") next
+  }
+  /^  bottle do$/ {
+    in_bottle = 1
+    next
+  }
   /^  url "/ {
     print "  url \"" url "\""
     print "  sha256 \"" sha256 "\""
