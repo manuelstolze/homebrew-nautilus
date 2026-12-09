@@ -5,6 +5,12 @@ class NautilusBridge < Formula
   sha256 "64a1a5840cae99a543ecababff06d8c8b637db05621fae5c3f890626b2c1ef0d"
   license "MIT"
 
+  bottle do
+    root_url "https://ghcr.io/v2/manuelstolze/nautilus"
+    manifest_sha256 "38ff6d9da5f2ca59ea11ca8be332545b1682558999a383a4a53cbddc1c4ccacb"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe: "60d683db842b32d9444981b3797e49530eedb6177fa3c9c16152d0065d73f658"
+  end
+
   depends_on "node@26"
 
   def install
