@@ -159,9 +159,11 @@ repository:
 
 ```sh
 charts add repository shop-storefront --catalog work \
-  --data '{"name":"Shop storefront","description":"Storefront web app."}' \
+  --data '{"name":"Shop storefront","description":"Storefront web app.","remote":"git@github.com:<owner>/shop-storefront.git","default-branch":"main"}' \
   --local-path ~/code/shop-storefront
 ```
+
+Lookout needs the default branch to check the repository.
 
 Then record its repository key in your volume:
 
