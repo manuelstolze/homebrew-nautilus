@@ -90,16 +90,22 @@ local path outside the module's install folder (the root rule); the examples use
 
 ### 1. A Logbook volume
 
-New volume: clone its empty remote, then register it. Without a remote, run only
-`logbook init`, and the volume stays on this machine.
+New volume: create an empty remote first, then initialize the volume and push
+the initial commit. Create the parent folder if needed. Without a remote, omit
+`--remote`; the volume stays on this machine.
 
 ```sh
-git clone git@github.com:<owner>/<volume-remote>.git ~/nautilus-data/logbook/private
-logbook init private ~/nautilus-data/logbook/private
+mkdir -p ~/nautilus-data/logbook
+logbook init private ~/nautilus-data/logbook/private --remote <url>
 ```
 
-Existing volume: run the same two commands with its remote. `logbook init` has
-no remote option, so the clone comes first.
+Existing volume: create the parent folder if needed, then copy it from its
+remote.
+
+```sh
+mkdir -p ~/nautilus-data/logbook
+logbook clone private ~/nautilus-data/logbook/private --remote <url>
+```
 
 See the Logbook's
 [getting started](https://github.com/manuelstolze/nautilus-logbook/blob/main/docs/getting-started.md).
@@ -241,11 +247,12 @@ charts catalog clone work --path ~/nautilus-data/charts/work --remote git@github
 library shelf clone work --path ~/nautilus-data/library/work --remote git@github.com:<owner>/<shelf-remote>.git
 ```
 
-For each Logbook volume, clone it, then register it:
+For each Logbook volume, create the parent folder if needed, then clone it
+from its remote:
 
 ```sh
-git clone git@github.com:<owner>/<volume-remote>.git ~/nautilus-data/logbook/private
-logbook init private ~/nautilus-data/logbook/private
+mkdir -p ~/nautilus-data/logbook
+logbook clone private ~/nautilus-data/logbook/private --remote <url>
 ```
 
 Local paths stay on each machine, so record this machine's clone of each
