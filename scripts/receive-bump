@@ -12,7 +12,20 @@ fail() {
 }
 
 formula_tag() {
-  sed -n 's/^      tag: *"\([^"]*\)",$/\1/p'
+  sed -n 's|^  url "https://github.com/[^/]*/[^/]*/archive/refs/tags/\(v[0-9][0-9.]*\)\.tar\.gz"$|\1|p'
+}
+
+compare_pin() {
+  local current_tag=$1
+  local new_tag=$2
+  local lowest
+
+  if [[ "$new_tag" == "$current_tag" ]]; then
+    printf 'unchanged: %s is already at %s\n' "$formula" "$new_tag"
+    exit 0
+  fi
+  lowest=$(printf '%s\n%s\n' "$current_tag" "$new_tag" | LC_ALL=C sort -V | head -n 1)
+  [[ "$lowest" != "$new_tag" ]] || fail "tag $new_tag is lower than current pin $current_tag for $formula"
 }
 
 [[ $# -eq 2 ]] || usage
@@ -28,13 +41,17 @@ if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
 fi
 
 formula_file="Formula/$formula.rb"
-remote=$(sed -n 's/^  url "\([^"]*\)",$/\1/p' "$formula_file")
-[[ -n "$remote" ]] || fail "no source remote found for $formula"
+remote=$(sed -n 's/^  homepage "https:\/\/github.com\/\([^"]*\)"$/https:\/\/github.com\/\1/p' "$formula_file")
+[[ -n "$remote" ]] || fail "no GitHub homepage found for $formula"
+
+current_tag=$(formula_tag < "$formula_file")
+[[ -n "$current_tag" ]] || fail "cannot read the current URL tag for $formula"
+compare_pin "$current_tag" "$tag"
 
 if ! refs=$(git ls-remote --tags "$remote" "refs/tags/$tag" "refs/tags/$tag^{}"); then
-  fail "cannot check tag $tag on $formula's remote"
+  fail "cannot check tag $tag on $remote"
 fi
-[[ -n "$refs" ]] || fail "tag $tag does not exist on $formula's remote"
+[[ -n "$refs" ]] || fail "tag $tag does not exist on $remote"
 
 open_pr=$(gh pr list --head build/bump-formulas --state open --json number --jq '.[0].number // empty')
 git fetch origin main:refs/remotes/origin/main
@@ -44,14 +61,9 @@ if [[ -n "$open_pr" ]]; then
   base_ref=origin/build/bump-formulas
 fi
 
-current_tag=$(git show "$base_ref:$formula_file" | formula_tag)
-[[ -n "$current_tag" ]] || fail "cannot read the current tag for $formula from $base_ref"
-if [[ "$tag" == "$current_tag" ]]; then
-  printf 'unchanged: %s is already at %s\n' "$formula" "$tag"
-  exit 0
-fi
-lowest=$(printf '%s\n%s\n' "$current_tag" "$tag" | LC_ALL=C sort -V | head -n 1)
-[[ "$lowest" != "$tag" ]] || fail "tag $tag is lower than current pin $current_tag for $formula"
+base_tag=$(git show "$base_ref:$formula_file" | formula_tag)
+[[ -n "$base_tag" ]] || fail "cannot read the current URL tag for $formula from $base_ref"
+compare_pin "$base_tag" "$tag"
 
 # Start a new PR branch from main, or continue the branch for its open PR.
 git checkout -B build/bump-formulas "$base_ref"
