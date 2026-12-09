@@ -2,9 +2,9 @@ class NautilusCharts < Formula
   desc "Catalog of repositories, systems, and their dependencies"
   homepage "https://github.com/manuelstolze/nautilus-charts"
   url "ssh://git@github.com/manuelstolze/nautilus-charts.git",
-      tag:      "v0.1.0",
-      revision: "9382b8ef68c9d4f791bcfdd6a5dbaf48bd0b7bfb"
-  version "0.1.0"
+      tag:      "v0.1.2",
+      revision: "5520557f75096d31a2bd3369315246fc72efe08e"
+  version "0.1.2"
   license "MIT"
 
   depends_on "node@26"

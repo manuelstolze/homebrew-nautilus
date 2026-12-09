@@ -2,9 +2,9 @@ class NautilusLibrary < Formula
   desc "Short, approved entries about what the owner has learned"
   homepage "https://github.com/manuelstolze/nautilus-library"
   url "ssh://git@github.com/manuelstolze/nautilus-library.git",
-      tag:      "v0.1.0",
-      revision: "19b161d4fe634956cfdd9f00974221723dac0aaa"
-  version "0.1.0"
+      tag:      "v0.1.2",
+      revision: "f2e24430918d1b6435e6bcb7ce2c6753ac698e8d"
+  version "0.1.2"
   license "MIT"
 
   depends_on "node@26"
