@@ -5,6 +5,12 @@ class NautilusLogbook < Formula
   sha256 "b302c5162344b9699eec3f250ad982b9cd24095a0f9338ed6b231b0e5d439745"
   license "MIT"
 
+  bottle do
+    root_url "https://ghcr.io/v2/manuelstolze/nautilus"
+    manifest_sha256 "78bd6abae136f76a30fb80745c1a5b9fbf5dfdaef1cf4ac0ad4958c31c07c04c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe: "535d24862f9e1616b2e5c9e25f0dedda91a5d6c4ac88d1c44f77c866fbfa8a16"
+  end
+
   depends_on "node@26"
 
   def install
