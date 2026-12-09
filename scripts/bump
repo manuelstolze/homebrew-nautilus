@@ -24,7 +24,8 @@ current_tag=$(sed -n 's|^  url "https://github.com/[^/]*/[^/]*/archive/refs/tags
 if [[ -z ${current_tag} ]]; then
   current_tag=$(sed -n 's/^[[:space:]]*tag:[[:space:]]*"\([^"]*\)"$/\1/p' "${file}")
 fi
-if [[ ${tag} == "${current_tag}" ]]; then
+if [[ ${tag} == "${current_tag}" ]] && grep -qF "  url \"${url}\"" "${file}" &&
+  grep -qE '^  sha256 "[0-9a-f]{64}"$' "${file}"; then
   echo "unchanged: ${formula} is at ${tag}"
   exit 0
 fi
