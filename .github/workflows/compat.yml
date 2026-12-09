@@ -1,0 +1,37 @@
+name: compatibility
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      # This checks out and taps the pull request revision.
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+        with:
+          token: ${{ secrets.NAUTILUS_TAP_TOKEN }}
+
+      - name: Allow private module downloads
+        env:
+          NAUTILUS_TAP_TOKEN: ${{ secrets.NAUTILUS_TAP_TOKEN }}
+        run: |
+          git config --global url."https://x-access-token:${NAUTILUS_TAP_TOKEN}@github.com/".insteadOf "ssh://git@github.com/"
+
+      - name: Install formulas from this tap
+        run: >-
+          brew install
+          manuelstolze/nautilus/nautilus-bridge
+          manuelstolze/nautilus/nautilus-charts
+          manuelstolze/nautilus/nautilus-logbook
+          manuelstolze/nautilus/nautilus-library
+          manuelstolze/nautilus/nautilus-lookout
+
+      - name: Check compatibility
+        run: scripts/check-compat
