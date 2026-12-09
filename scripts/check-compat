@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2016
+set -uo pipefail
+
+modules=(bridge charts logbook library lookout)
+failed=0
+
+for consumer in "${modules[@]}"; do
+  command -v "$consumer" >/dev/null 2>&1 || continue
+
+  if ! description=$("$consumer" describe --json); then
+    printf 'error: %s describe --json failed\n' "$consumer" >&2
+    exit 1
+  fi
+  requires=$(printf '%s' "$description" | node -e '
+    let input = "";
+    process.stdin.on("data", chunk => input += chunk);
+    process.stdin.on("end", () => {
+      try {
+        const value = JSON.parse(input);
+        const requires = value.requires;
+        process.stdout.write(JSON.stringify(requires && typeof requires === "object" ? requires : {}));
+      } catch (error) {
+        console.error(`invalid describe JSON: ${error.message}`);
+        process.exitCode = 1;
+      }
+    });
+  ') || exit 1
+
+  while IFS=$'\t' read -r provider range; do
+    [[ -n "$provider" ]] || continue
+    command -v "$provider" >/dev/null 2>&1 || continue
+
+    if ! version_json=$("$provider" --version --json); then
+      printf 'error: %s --version --json failed\n' "$provider" >&2
+      exit 1
+    fi
+    version=$(printf '%s' "$version_json" | node -e '
+      let input = "";
+      process.stdin.on("data", chunk => input += chunk);
+      process.stdin.on("end", () => {
+        try {
+          const value = JSON.parse(input);
+          const version = typeof value === "string" ? value : value.version;
+          if (typeof version !== "string") throw new Error("missing version field");
+          process.stdout.write(version);
+        } catch (error) {
+          console.error(`invalid version JSON: ${error.message}`);
+          process.exitCode = 1;
+        }
+      });
+    ') || exit 1
+
+    semver_output=$(npx --yes --package=semver@7.7.2 semver -r "$range" "$version" 2>&1)
+    semver_status=$?
+    if (( semver_status == 0 )); then
+      printf 'ok: %s requires %s %s, found %s\n' "$consumer" "$provider" "$range" "$version"
+    elif [[ -z "$semver_output" ]]; then
+      printf 'incompatible: %s requires %s %s, found %s\n' "$consumer" "$provider" "$range" "$version"
+      failed=1
+    else
+      printf 'error: semver check failed: %s\n' "$semver_output" >&2
+      exit 1
+    fi
+  done < <(printf '%s' "$requires" | node -e '
+    let input = "";
+    process.stdin.on("data", chunk => input += chunk);
+    process.stdin.on("end", () => {
+      const requires = JSON.parse(input);
+      for (const [provider, range] of Object.entries(requires)) {
+        process.stdout.write(`${provider}\t${range}\n`);
+      }
+    });
+  ')
+done
+
+exit "$failed"
