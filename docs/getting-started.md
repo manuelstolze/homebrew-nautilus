@@ -188,8 +188,17 @@ lookout check
 `bridge prepare` reports the repository's ID, key, local path, and volume, and
 its `needs_owner` list is empty. A `key-missing` item there means the key record
 is missing. `lookout check` checks the agent readiness of every repository in
-your catalog and saves the report; `lookout show` prints it again. See the
-Lookout's [readiness checks](https://github.com/manuelstolze/nautilus-lookout/blob/main/docs/readiness.md).
+your catalog and saves the report; `lookout show` prints it again. A healthy row
+has a status other than `not checked`. If a row says `not checked` with `no
+default branch in Charts`, Charts has no default branch recorded for that
+repository. Set it with:
+
+```sh
+charts set shop-storefront --catalog work --data '{"default-branch":"main"}'
+```
+
+See the Lookout's
+[readiness checks](https://github.com/manuelstolze/nautilus-lookout/blob/main/docs/readiness.md).
 
 ## Your first change
 
