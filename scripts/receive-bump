@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  printf 'usage: %s <formula> <tag>\n' "${0##*/}" >&2
+  exit 2
+}
+
+fail() {
+  printf 'error: %s\n' "$*" >&2
+  exit 1
+}
+
+formula_tag() {
+  sed -n 's/^      tag: *"\([^"]*\)",$/\1/p'
+}
+
+[[ $# -eq 2 ]] || usage
+formula=$1
+tag=$2
+
+if [[ ! "$formula" =~ ^nautilus-[a-z0-9]+(-[a-z0-9]+)*$ ]] || [[ ! -f "Formula/$formula.rb" ]]; then
+  fail "unknown formula: $formula"
+fi
+
+if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  fail "malformed tag: $tag (expected v<major>.<minor>.<patch>)"
+fi
+
+formula_file="Formula/$formula.rb"
+remote=$(sed -n 's/^  url "\([^"]*\)",$/\1/p' "$formula_file")
+[[ -n "$remote" ]] || fail "no source remote found for $formula"
+
+if ! refs=$(git ls-remote --tags "$remote" "refs/tags/$tag" "refs/tags/$tag^{}"); then
+  fail "cannot check tag $tag on $formula's remote"
+fi
+[[ -n "$refs" ]] || fail "tag $tag does not exist on $formula's remote"
+
+open_pr=$(gh pr list --head build/bump-formulas --state open --json number --jq '.[0].number // empty')
+git fetch origin main:refs/remotes/origin/main
+base_ref=origin/main
+if [[ -n "$open_pr" ]]; then
+  git fetch origin build/bump-formulas:refs/remotes/origin/build/bump-formulas
+  base_ref=origin/build/bump-formulas
+fi
+
+current_tag=$(git show "$base_ref:$formula_file" | formula_tag)
+[[ -n "$current_tag" ]] || fail "cannot read the current tag for $formula from $base_ref"
+if [[ "$tag" == "$current_tag" ]]; then
+  printf 'unchanged: %s is already at %s\n' "$formula" "$tag"
+  exit 0
+fi
+lowest=$(printf '%s\n%s\n' "$current_tag" "$tag" | LC_ALL=C sort -V | head -n 1)
+[[ "$lowest" != "$tag" ]] || fail "tag $tag is lower than current pin $current_tag for $formula"
+
+# Start a new PR branch from main, or continue the branch for its open PR.
+git checkout -B build/bump-formulas "$base_ref"
+scripts/bump "$formula" "$tag"
+git add "$formula_file"
+git commit -m "⬆️ build(formulas): pin $formula to $tag"
+git push --force-with-lease --set-upstream origin build/bump-formulas
+
+table=$'| Formula | Old tag | New tag |\n| --- | --- | --- |'
+while IFS= read -r changed_file; do
+  [[ -n "$changed_file" ]] || continue
+  changed_formula=${changed_file##*/}
+  changed_formula=${changed_formula%.rb}
+  old_tag=$(git show "origin/main:$changed_file" | formula_tag)
+  new_tag=$(formula_tag < "$changed_file")
+  table+=$'\n| '"$changed_formula"' | '"$old_tag"' | '"$new_tag"' |'
+done < <(git diff --name-only origin/main...HEAD -- 'Formula/*.rb')
+body=$'Automated module release bumps.\n\n'"$table"
+
+if [[ -n "$open_pr" ]]; then
+  gh pr edit "$open_pr" --body "$body"
+else
+  gh pr create --base main --head build/bump-formulas \
+    --title "Bump Nautilus formulas" --body "$body"
+fi

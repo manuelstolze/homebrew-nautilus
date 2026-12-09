@@ -18,7 +18,9 @@ jobs:
         with:
           # The tap is private: without a token the action cannot fetch it.
           token: ${{ github.token }}
-      - name: Check style
+      - name: Check style and scripts
         run: |
           tap="$(brew --repository manuelstolze/nautilus)"
-          brew style "${tap}/Formula" "${tap}/scripts"
+          cd "$tap"
+          brew style Formula/ scripts/
+          shellcheck scripts/*

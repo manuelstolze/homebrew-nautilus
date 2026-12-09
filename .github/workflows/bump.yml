@@ -1,0 +1,48 @@
+name: bump
+
+on:
+  repository_dispatch:
+    types: [module-released]
+  workflow_dispatch:
+    inputs:
+      formula:
+        description: Formula to pin
+        required: true
+        type: string
+      tag:
+        description: Release tag to pin
+        required: true
+        type: string
+
+concurrency:
+  group: bump-formulas
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tap
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.NAUTILUS_TAP_TOKEN }}
+
+      - name: Configure Git
+        env:
+          NAUTILUS_TAP_TOKEN: ${{ secrets.NAUTILUS_TAP_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --global url."https://x-access-token:${NAUTILUS_TAP_TOKEN}@github.com/".insteadOf "ssh://git@github.com/"
+
+      - name: Receive release
+        env:
+          GH_TOKEN: ${{ secrets.NAUTILUS_TAP_TOKEN }}
+          FORMULA: ${{ github.event.client_payload.formula || inputs.formula }}
+          TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+        run: scripts/receive-bump "$FORMULA" "$TAG"
