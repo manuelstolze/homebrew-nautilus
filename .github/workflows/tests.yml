@@ -1,0 +1,59 @@
+name: brew test-bot
+
+on:
+  pull_request:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash -xeuo pipefail {0}
+
+jobs:
+  test-bot:
+    runs-on: macos-26
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Set up Homebrew
+        id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022 # 2026.11.30.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Cache Homebrew Bundler RubyGems
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.set-up-homebrew.outputs.gems-path }}
+          key: macos-26-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
+          restore-keys: macos-26-rubygems-
+
+      - run: brew test-bot --only-cleanup-before
+
+      - run: brew test-bot --only-setup
+
+      - run: brew test-bot --only-tap-syntax
+
+      - run: brew test-bot --only-packages-detect
+        id: packages-detect
+
+      - run: |
+          brew test-bot --only-formulae --root-url=https://ghcr.io/v2/manuelstolze/nautilus \
+            --testing-formulae="$TESTING_FORMULAE" \
+            --added-formulae="$ADDED_FORMULAE" \
+            --deleted-formulae="$DELETED_FORMULAE"
+        if: steps.packages-detect.outputs.testing_formulae || steps.packages-detect.outputs.deleted_formulae
+        env:
+          TESTING_FORMULAE: ${{ steps.packages-detect.outputs.testing_formulae }}
+          ADDED_FORMULAE: ${{ steps.packages-detect.outputs.added_formulae }}
+          DELETED_FORMULAE: ${{ steps.packages-detect.outputs.deleted_formulae }}
+
+      - name: Upload bottles as artifact
+        if: always() && steps.packages-detect.outputs.testing_formulae
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bottles_macos-26
+          path: '*.bottle.*'
