@@ -9,6 +9,11 @@ on:
         description: Pull request number
         required: true
         type: string
+      merged:
+        description: The PR was merged with the merge button; only publish its bottles
+        required: false
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -38,6 +43,7 @@ jobs:
 
       - name: Pull bottles
         id: pull_bottles
+        if: ${{ !inputs.merged }}
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HOMEBREW_GIT_COMMITTER_NAME: ${{ steps.git_setup.outputs.name }}
@@ -54,6 +60,31 @@ jobs:
           else
             brew pr-pull --debug --retain-bottle-dir --tap="$GITHUB_REPOSITORY" "$PULL_REQUEST"
           fi
+
+      # brew pr-pull would copy the merged commits onto main again, so take the
+      # bottles from the PR's test-bot run and let brew pr-upload commit them.
+      - name: Publish bottles of a merged PR
+        if: ${{ inputs.merged }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOMEBREW_GIT_COMMITTER_NAME: ${{ steps.git_setup.outputs.name }}
+          HOMEBREW_GIT_COMMITTER_EMAIL: ${{ steps.git_setup.outputs.email }}
+          HOMEBREW_GITHUB_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOMEBREW_GITHUB_PACKAGES_USER: ${{ github.repository_owner }}
+          PULL_REQUEST: ${{ inputs.pull_request }}
+        run: |
+          [[ "$PULL_REQUEST" =~ ^[0-9]+$ ]] || { echo "::error::not a PR number: $PULL_REQUEST"; exit 1; }
+          read -r state head_sha < <(gh pr view "$PULL_REQUEST" --repo "$GITHUB_REPOSITORY" \
+            --json state,headRefOid --jq '"\(.state) \(.headRefOid)"')
+          [[ "$state" == MERGED ]] || { echo "::error::PR #$PULL_REQUEST is $state, not merged; use pr-pull"; exit 1; }
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow tests.yml --event pull_request \
+            --commit "$head_sha" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          [[ -n "$run_id" ]] || { echo "::error::no successful test-bot run for $head_sha"; exit 1; }
+          bottle_dir=$(mktemp -d)
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name bottles_macos-26 --dir "$bottle_dir"
+          cd "$bottle_dir"
+          brew pr-upload --debug
 
       - name: Push commits
         uses: Homebrew/actions/git-try-push@b4c226ae32acab42c7c2c0745ad224a1e9958022 # 2026.11.30.1
