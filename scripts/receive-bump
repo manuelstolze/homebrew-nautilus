@@ -54,10 +54,17 @@ fi
 [[ -n "$refs" ]] || fail "tag $tag does not exist on $remote"
 
 open_pr=$(gh pr list --head build/bump-formulas --state open --json number --jq '.[0].number // empty')
+# A closed PR can leave the branch behind; lease against its actual tip so the
+# push replaces it, or against nothing when the branch does not exist.
+if ! remote_branch=$(git ls-remote --heads origin build/bump-formulas); then
+  fail "cannot read build/bump-formulas on origin"
+fi
+lease_sha=$(printf '%s\n' "$remote_branch" | cut -f1)
 git fetch origin main:refs/remotes/origin/main
 base_ref=origin/main
 if [[ -n "$open_pr" ]]; then
-  git fetch origin build/bump-formulas:refs/remotes/origin/build/bump-formulas
+  [[ -n "$lease_sha" ]] || fail "open PR #$open_pr has no build/bump-formulas branch"
+  git fetch origin "$lease_sha:refs/remotes/origin/build/bump-formulas"
   base_ref=origin/build/bump-formulas
 fi
 
@@ -70,7 +77,7 @@ git checkout -B build/bump-formulas "$base_ref"
 scripts/bump "$formula" "$tag"
 git add "$formula_file"
 git commit -m "⬆️ build(formulas): pin $formula to $tag"
-git push --force-with-lease --set-upstream origin build/bump-formulas
+git push --force-with-lease="build/bump-formulas:$lease_sha" --set-upstream origin build/bump-formulas
 
 table=$'| Formula | Old tag | New tag |\n| --- | --- | --- |'
 while IFS= read -r changed_file; do
