@@ -30,6 +30,14 @@ details.
 
 You need:
 
+- **Git**, with a configured identity. Every Nautilus record is a Git
+  repository, and each write commits. Configure your identity with:
+
+  ```sh
+  git config --global user.name "<name>"
+  git config --global user.email "<email>"
+  ```
+
 - **Homebrew** on macOS. See [brew.sh](https://brew.sh).
 - **Your code host's command line**, logged in: `gh auth login` for GitHub or
   `glab auth login` for GitLab. Agents open merge requests with it.
@@ -151,9 +159,11 @@ repository:
 
 ```sh
 charts add repository shop-storefront --catalog work \
-  --data '{"name":"Shop storefront","description":"Storefront web app."}' \
+  --data '{"name":"Shop storefront","description":"Storefront web app.","remote":"git@github.com:<owner>/shop-storefront.git","default-branch":"main"}' \
   --local-path ~/code/shop-storefront
 ```
+
+Lookout needs the default branch to check the repository.
 
 Then record its repository key in your volume:
 
@@ -178,8 +188,17 @@ lookout check
 `bridge prepare` reports the repository's ID, key, local path, and volume, and
 its `needs_owner` list is empty. A `key-missing` item there means the key record
 is missing. `lookout check` checks the agent readiness of every repository in
-your catalog and saves the report; `lookout show` prints it again. See the
-Lookout's [readiness checks](https://github.com/manuelstolze/nautilus-lookout/blob/main/docs/readiness.md).
+your catalog and saves the report; `lookout show` prints it again. A healthy row
+has a status other than `not checked`. If a row says `not checked` with `no
+default branch in Charts`, Charts has no default branch recorded for that
+repository. Set it with:
+
+```sh
+charts set shop-storefront --catalog work --data '{"default-branch":"main"}'
+```
+
+See the Lookout's
+[readiness checks](https://github.com/manuelstolze/nautilus-lookout/blob/main/docs/readiness.md).
 
 ## Your first change
 
