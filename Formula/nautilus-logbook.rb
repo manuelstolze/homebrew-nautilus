@@ -2,9 +2,9 @@ class NautilusLogbook < Formula
   desc "Specifications, plans, and task lists for repository changes"
   homepage "https://github.com/manuelstolze/nautilus-logbook"
   url "ssh://git@github.com/manuelstolze/nautilus-logbook.git",
-      tag:      "v0.1.0",
-      revision: "cd1f4b8a068f5fb4d3faad10a382af8fdd434ada"
-  version "0.1.0"
+      tag:      "v0.1.2",
+      revision: "177db1c7b541e10022d4e31f4e3d9cd914ed74d1"
+  version "0.1.2"
   license "MIT"
 
   depends_on "node@26"
