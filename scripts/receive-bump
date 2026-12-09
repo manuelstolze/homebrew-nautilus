@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  printf 'usage: %s <formula> <tag>\n' "${0##*/}" >&2
+  exit 2
+}
+
+[[ $# -eq 2 ]] || usage
+formula=$1
+tag=$2
+
+if [[ ! "$formula" =~ ^nautilus-[a-z0-9]+(-[a-z0-9]+)*$ ]] || [[ ! -f "Formula/$formula.rb" ]]; then
+  printf 'error: unknown formula: %s\n' "$formula" >&2
+  exit 1
+fi
+
+if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  printf 'error: malformed tag: %s (expected v<major>.<minor>.<patch>)\n' "$tag" >&2
+  exit 1
+fi
