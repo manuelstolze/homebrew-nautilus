@@ -76,13 +76,14 @@ formula bumps. CI checks whether the installed module versions meet their
 declared requirements. Review the pull request and merge it yourself; no
 workflow merges it.
 
-The workflows use the `NAUTILUS_TAP_TOKEN` secret. The tap needs Contents and
-Pull requests read/write access. Each of the five module repositories needs
-Contents read access so CI can fetch its source. The current fine-grained token also
-grants Contents and Pull requests read/write access to all six selected
-repositories, plus Metadata read access. It is stored as `NAUTILUS_TAP_TOKEN`
-in the tap and each module repository. The module repositories therefore have
-more write access than this workflow needs.
+The bump workflow uses the `NAUTILUS_TAP_TOKEN` secret to push and open pull
+requests. Module repositories also use it to send release notices. The tap needs
+Contents and Pull requests read/write access. The current token grants Contents
+and Pull requests read/write access to all six selected repositories, plus
+Metadata read access. It is stored as `NAUTILUS_TAP_TOKEN` in the tap and each
+module repository. The style and compatibility workflows fetch public source
+tarballs without a read token. The module repositories therefore have more write
+access than these workflows need.
 
 ### Manual fallback
 
