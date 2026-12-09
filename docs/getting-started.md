@@ -30,6 +30,14 @@ details.
 
 You need:
 
+- **Git**, with a configured identity. Every Nautilus record is a Git
+  repository, and each write commits. Configure your identity with:
+
+  ```sh
+  git config --global user.name "<name>"
+  git config --global user.email "<email>"
+  ```
+
 - **Homebrew** on macOS. See [brew.sh](https://brew.sh).
 - **Your code host's command line**, logged in: `gh auth login` for GitHub or
   `glab auth login` for GitLab. Agents open merge requests with it.
