@@ -56,6 +56,10 @@ brew trust --tap manuelstolze/nautilus
 brew install nautilus-bridge nautilus-charts nautilus-logbook nautilus-library nautilus-lookout
 ```
 
+On macOS 26 or newer with Apple Silicon, Homebrew pours a bottle. Older macOS
+versions and Intel Macs build from source, which needs access to the npm registry
+and takes longer.
+
 Then open a new shell, so that `bridge`, `charts`, `logbook`, `library`, and
 `lookout` are on your `PATH`. Check one:
 
