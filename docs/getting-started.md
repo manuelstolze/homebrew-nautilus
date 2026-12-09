@@ -244,11 +244,10 @@ charts catalog clone work --path ~/nautilus-data/charts/work --remote git@github
 library shelf clone work --path ~/nautilus-data/library/work --remote git@github.com:<owner>/<shelf-remote>.git
 ```
 
-For each Logbook volume, clone it, then register it:
+For each Logbook volume, clone it from its remote:
 
 ```sh
-git clone git@github.com:<owner>/<volume-remote>.git ~/nautilus-data/logbook/private
-logbook init private ~/nautilus-data/logbook/private
+logbook clone private ~/nautilus-data/logbook/private --remote <url>
 ```
 
 Local paths stay on each machine, so record this machine's clone of each
