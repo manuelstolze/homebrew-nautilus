@@ -12,17 +12,30 @@ tags, outside any checkout. It is an install route, not a public release.
   one-line caveat that points to `docs/getting-started.md` on `main`.
 - `docs/getting-started.md`: the guide from `brew install` to a first specified
   change, for macOS only.
-- `scripts/bump`: pins a formula to a release tag.
-- `.github/workflows/style.yml`: runs `brew style`.
+- `scripts/bump`: pins a formula to a release tag manually.
+- `scripts/receive-bump`: checks a release notice and updates the shared bump PR.
+- `scripts/check-compat`: checks version requirements for installed commands.
+- `.github/workflows/bump.yml`: receives module release notices.
+- `.github/workflows/compat.yml`: checks formula compatibility on pull requests.
+- `.github/workflows/style.yml`: runs `brew style` and ShellCheck.
 
 ## Bump workflow
 
-1. Run `scripts/bump <formula> <tag>` with an explicit tag. Never pick the highest
+1. A module release notice starts `scripts/receive-bump`. It adds one commit to
+   the shared `build/bump-formulas` branch and opens or updates one pull request.
+   Review and merge the pull request yourself; no workflow merges it.
+2. The workflows use `NAUTILUS_TAP_TOKEN`. The tap needs Contents and Pull
+   requests read/write access. The module repositories need Contents read access
+   so CI can fetch their sources. The current token grants Contents and Pull
+   requests read/write on all six selected repositories, plus Metadata read, and
+   is stored as `NAUTILUS_TAP_TOKEN` in the tap and each module repository.
+3. For a manual bump, first run `scripts/check-compat`, then
+   `scripts/bump <formula> <tag>` with an explicit tag. Never pick the highest
    version number: tags from before the restart at `v0.1.0` are higher.
-2. Run `brew reinstall <formula>` from the local tap.
-3. Run `brew test <formula>`, or `<module> --version --json` where `brew test`
+4. Run `brew reinstall <formula>` from the local tap.
+5. Run `brew test <formula>`, or `<module> --version --json` where `brew test`
    cannot install its gems.
-4. Commit, push, and after the merge run `brew upgrade`.
+6. Commit, push, and after the merge run `brew upgrade`.
 
 ## Commits and branches
 
@@ -33,4 +46,4 @@ tags, outside any checkout. It is an install route, not a public release.
 
 - `brew style Formula/ scripts/`, as CI does inside the tap. Outside a tap it
   reports cops that do not apply to formulas.
-- `shellcheck scripts/bump`: `brew style` skips scripts without `.sh`.
+- `shellcheck scripts/*`: `brew style` skips scripts without `.sh`.

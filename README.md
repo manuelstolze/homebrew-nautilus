@@ -58,10 +58,30 @@ deck links point at the installed Bridge.
 
 ## Bump a release
 
-Work in the local tap, on a branch:
+### Automatic bumps
+
+A module release sends a notice to this tap. The `bump.yml` workflow runs
+`scripts/receive-bump` and opens or updates one shared pull request with the
+formula bumps. CI checks whether the installed module versions meet their
+declared requirements. Review the pull request and merge it yourself; no
+workflow merges it.
+
+The workflows use the `NAUTILUS_TAP_TOKEN` secret. The tap needs Contents and
+Pull requests read/write access. Each of the five module repositories needs
+Contents read access so CI can fetch its source. The current fine-grained token also
+grants Contents and Pull requests read/write access to all six selected
+repositories, plus Metadata read access. It is stored as `NAUTILUS_TAP_TOKEN`
+in the tap and each module repository. The module repositories therefore have
+more write access than this workflow needs.
+
+### Manual fallback
+
+Run the compatibility check before a manual bump. Then work in the local tap,
+on a branch:
 
 ```sh
 cd "$(brew --repository manuelstolze/nautilus)"
+scripts/check-compat
 scripts/bump nautilus-logbook <tag>   # for example v0.2.0
 brew reinstall nautilus-logbook
 brew test nautilus-logbook
