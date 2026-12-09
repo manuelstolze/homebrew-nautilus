@@ -90,16 +90,19 @@ local path outside the module's install folder (the root rule); the examples use
 
 ### 1. A Logbook volume
 
-New volume: clone its empty remote, then register it. Without a remote, run only
-`logbook init`, and the volume stays on this machine.
+New volume: create an empty remote first, then initialize the volume and push
+the initial commit. Without a remote, run only `logbook init`, and the volume
+stays on this machine.
 
 ```sh
-git clone git@github.com:<owner>/<volume-remote>.git ~/nautilus-data/logbook/private
-logbook init private ~/nautilus-data/logbook/private
+logbook init private ~/nautilus-data/logbook/private --remote <url>
 ```
 
-Existing volume: run the same two commands with its remote. `logbook init` has
-no remote option, so the clone comes first.
+Existing volume: copy it from its remote.
+
+```sh
+logbook clone private ~/nautilus-data/logbook/private --remote <url>
+```
 
 See the Logbook's
 [getting started](https://github.com/manuelstolze/nautilus-logbook/blob/main/docs/getting-started.md).
