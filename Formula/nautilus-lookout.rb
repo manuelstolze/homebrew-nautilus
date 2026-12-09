@@ -1,10 +1,8 @@
 class NautilusLookout < Formula
   desc "Check whether repositories are ready for agents"
   homepage "https://github.com/manuelstolze/nautilus-lookout"
-  url "ssh://git@github.com/manuelstolze/nautilus-lookout.git",
-      tag:      "v0.1.2",
-      revision: "9bbd1813c240f6d1c7d98711c827bf3195c352ff"
-  version "0.1.2"
+  url "https://github.com/manuelstolze/nautilus-lookout/archive/refs/tags/v0.1.2.tar.gz"
+  sha256 "e78376e3c1155fbe72b95c09767b27f69576e008b966bb5ccfc5b31398821ac4"
   license "MIT"
 
   depends_on "node@26"

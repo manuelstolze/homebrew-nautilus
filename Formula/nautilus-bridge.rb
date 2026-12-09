@@ -1,10 +1,8 @@
 class NautilusBridge < Formula
   desc "Order Nautilus changes and delegate them to agents"
   homepage "https://github.com/manuelstolze/nautilus-bridge"
-  url "ssh://git@github.com/manuelstolze/nautilus-bridge.git",
-      tag:      "v0.2.2",
-      revision: "3939ada3904749d4736b98553f7d45dabf1a847d"
-  version "0.2.2"
+  url "https://github.com/manuelstolze/nautilus-bridge/archive/refs/tags/v0.2.2.tar.gz"
+  sha256 "b1eb1b2fbcc2a1639da9cd653d94ec55f2339eb8e57abc852343c2a3887950ad"
   license "MIT"
 
   depends_on "node@26"

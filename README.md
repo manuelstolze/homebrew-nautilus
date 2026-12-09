@@ -16,10 +16,10 @@ Each command runs on Homebrew's `node@26`, whatever Node your shell has active.
 
 ## Install
 
-You need SSH access to GitHub for the tap and the module repositories.
+Install the public tap and trust it before installing the formulas:
 
 ```sh
-brew tap manuelstolze/nautilus ssh://git@github.com/manuelstolze/homebrew-nautilus.git
+brew tap manuelstolze/nautilus
 brew trust --tap manuelstolze/nautilus
 brew install nautilus-bridge nautilus-charts nautilus-logbook nautilus-library nautilus-lookout
 ```
@@ -28,6 +28,16 @@ Homebrew asks for confirmation unless you pass `--yes`. `--build-from-source` is
 not needed.
 
 Next, set up your records and deck with the [getting-started guide](docs/getting-started.md).
+
+## Switch an existing tap
+
+If your tap uses SSH, you can switch it to the public HTTPS remote:
+
+```sh
+brew tap --custom-remote manuelstolze/nautilus https://github.com/manuelstolze/homebrew-nautilus
+```
+
+Keeping the SSH remote also still works. Switching is optional.
 
 ## Update
 
@@ -66,13 +76,14 @@ formula bumps. CI checks whether the installed module versions meet their
 declared requirements. Review the pull request and merge it yourself; no
 workflow merges it.
 
-The workflows use the `NAUTILUS_TAP_TOKEN` secret. The tap needs Contents and
-Pull requests read/write access. Each of the five module repositories needs
-Contents read access so CI can fetch its source. The current fine-grained token also
-grants Contents and Pull requests read/write access to all six selected
-repositories, plus Metadata read access. It is stored as `NAUTILUS_TAP_TOKEN`
-in the tap and each module repository. The module repositories therefore have
-more write access than this workflow needs.
+The bump workflow uses the `NAUTILUS_TAP_TOKEN` secret to push and open pull
+requests. Module repositories also use it to send release notices. The tap needs
+Contents and Pull requests read/write access. The current token grants Contents
+and Pull requests read/write access to all six selected repositories, plus
+Metadata read access. It is stored as `NAUTILUS_TAP_TOKEN` in the tap and each
+module repository. The style and compatibility workflows fetch public source
+tarballs without a read token. The module repositories therefore have more write
+access than these workflows need.
 
 ### Manual fallback
 
@@ -87,8 +98,9 @@ brew reinstall nautilus-logbook
 brew test nautilus-logbook
 ```
 
-`scripts/bump` fails without changes when the tag does not exist, and prints
-`unchanged` when the formula is already at that tag.
+`scripts/bump` pins the downloaded release tarball by its SHA-256 checksum. It
+fails without changes when the tag does not download, and prints `unchanged`
+when the formula is already at that tag.
 
 Where `brew test` cannot install its gems, run the same check directly and
 compare the version with the formula's:

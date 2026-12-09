@@ -15,14 +15,6 @@ jobs:
       # This checks out and taps the pull request revision.
       - name: Set up Homebrew
         uses: Homebrew/actions/setup-homebrew@main
-        with:
-          token: ${{ secrets.NAUTILUS_TAP_TOKEN }}
-
-      - name: Allow private module downloads
-        env:
-          NAUTILUS_TAP_TOKEN: ${{ secrets.NAUTILUS_TAP_TOKEN }}
-        run: |
-          git config --global url."https://x-access-token:${NAUTILUS_TAP_TOKEN}@github.com/".insteadOf "ssh://git@github.com/"
 
       - name: Install formulas from this tap
         run: >-

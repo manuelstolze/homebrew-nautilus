@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pin a formula to a release tag of its module: scripts/bump <formula> <tag>
+# Pin a formula to a release tag: scripts/bump <formula> <tag>
 set -euo pipefail
 
 fail() {
@@ -12,34 +12,53 @@ formula=$1
 tag=$2
 [[ ${tag} =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "tag must look like v1.2.3: ${tag}"
 
-file="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/Formula/${formula}.rb"
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+file="${root}/Formula/${formula}.rb"
 [[ -f ${file} ]] || fail "no such formula: ${formula}"
 
-remote=$(sed -n 's/^  url "\([^"]*\)",$/\1/p' "${file}")
-[[ -n ${remote} ]] || fail "no url found in ${file}"
+repository=$(sed -n 's/^  homepage "https:\/\/github.com\/\([^"]*\)"$/\1/p' "${file}")
+[[ -n ${repository} ]] || fail "no GitHub homepage found in ${file}"
+url="https://github.com/${repository}/archive/refs/tags/${tag}.tar.gz"
 
-refs=$(git ls-remote --tags "${remote}" "refs/tags/${tag}" "refs/tags/${tag}^{}") ||
-  fail "cannot read ${remote}"
-# An annotated tag lists its commit on the peeled ^{} line.
-revision=$(awk '/\^\{\}$/ { peeled = $1; next } { plain = $1 } END { print peeled ? peeled : plain }' <<<"${refs}")
-[[ -n ${revision} ]] || fail "tag ${tag} does not exist on ${remote}"
+current_tag=$(sed -n 's|^  url "https://github.com/[^/]*/[^/]*/archive/refs/tags/\([^"/]*\)\.tar\.gz"$|\1|p' "${file}")
+if [[ -z ${current_tag} ]]; then
+  current_tag=$(sed -n 's/^[[:space:]]*tag:[[:space:]]*"\([^"]*\)"$/\1/p' "${file}")
+fi
+if [[ ${tag} == "${current_tag}" ]] && grep -qF "  url \"${url}\"" "${file}" &&
+  grep -qE '^  sha256 "[0-9a-f]{64}"$' "${file}"; then
+  echo "unchanged: ${formula} is at ${tag}"
+  exit 0
+fi
 
-# Write beside the formula and rename, so a failure leaves no partial file.
-temp=$(mktemp "${file}.XXXXXX")
-trap 'rm -f "${temp}"' EXIT
-cp -p "${file}" "${temp}"
-sed -e "s/^\(      tag: *\)\"[^\"]*\"/\1\"${tag}\"/" \
-  -e "s/^\(      revision: *\)\"[^\"]*\"/\1\"${revision}\"/" \
-  -e "s/^\(  version \)\"[^\"]*\"/\1\"${tag#v}\"/" \
-  "${file}" >"${temp}"
+archive=$(mktemp "${TMPDIR:-/tmp}/nautilus-bump.XXXXXX") || fail "cannot create temporary archive"
+temp=$(mktemp "${file}.XXXXXX") || {
+  rm -f "${archive}"
+  fail "cannot create temporary formula"
+}
+trap 'rm -f "${archive}" "${temp}"' EXIT
+
+curl -fsSL "${url}" -o "${archive}" || fail "cannot download ${url}"
+sha256=$(shasum -a 256 "${archive}" | awk '{print $1}') || fail "cannot hash ${url}"
+[[ ${sha256} =~ ^[0-9a-f]{64}$ ]] || fail "invalid sha256 for ${url}"
+
+awk -v url="${url}" -v sha256="${sha256}" '
+  /^  url "/ {
+    print "  url \"" url "\""
+    print "  sha256 \"" sha256 "\""
+    old_url = ($0 ~ /,$/)
+    next
+  }
+  old_url && /^      (tag|revision):/ { next }
+  old_url { old_url = 0 }
+  /^  sha256 "/ { next }
+  /^  version "/ { next }
+  { print }
+' "${file}" >"${temp}" || fail "cannot update ${file}"
 
 if cmp -s "${file}" "${temp}"; then
   echo "unchanged: ${formula} is at ${tag}"
   exit 0
 fi
 
-for line in "\"${tag}\"" "\"${revision}\"" "version \"${tag#v}\""; do
-  grep -qF -- "${line}" "${temp}" || fail "could not write ${line} into ${file}"
-done
-mv "${temp}" "${file}"
-echo "bumped: ${formula} to ${tag} (${revision})"
+mv "${temp}" "${file}" || fail "cannot replace ${file}"
+echo "bumped: ${formula} to ${tag}"
