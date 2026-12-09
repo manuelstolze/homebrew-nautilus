@@ -91,16 +91,19 @@ local path outside the module's install folder (the root rule); the examples use
 ### 1. A Logbook volume
 
 New volume: create an empty remote first, then initialize the volume and push
-the initial commit. Without a remote, run only `logbook init`, and the volume
-stays on this machine.
+the initial commit. Create the parent folder if needed. Without a remote, omit
+`--remote`; the volume stays on this machine.
 
 ```sh
+mkdir -p ~/nautilus-data/logbook
 logbook init private ~/nautilus-data/logbook/private --remote <url>
 ```
 
-Existing volume: copy it from its remote.
+Existing volume: create the parent folder if needed, then copy it from its
+remote.
 
 ```sh
+mkdir -p ~/nautilus-data/logbook
 logbook clone private ~/nautilus-data/logbook/private --remote <url>
 ```
 
@@ -244,9 +247,11 @@ charts catalog clone work --path ~/nautilus-data/charts/work --remote git@github
 library shelf clone work --path ~/nautilus-data/library/work --remote git@github.com:<owner>/<shelf-remote>.git
 ```
 
-For each Logbook volume, clone it from its remote:
+For each Logbook volume, create the parent folder if needed, then clone it
+from its remote:
 
 ```sh
+mkdir -p ~/nautilus-data/logbook
 logbook clone private ~/nautilus-data/logbook/private --remote <url>
 ```
 
