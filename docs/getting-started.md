@@ -2,7 +2,7 @@
 
 This guide takes you from `brew install` to your first specified change. It is
 for a person who installs the Nautilus modules from this tap, not from source
-checkouts, and who has SSH access to the Nautilus repositories.
+checkouts.
 
 It covers macOS with Homebrew only. Linux is not covered.
 
@@ -31,10 +31,6 @@ details.
 You need:
 
 - **Homebrew** on macOS. See [brew.sh](https://brew.sh).
-- **SSH access to GitHub** with a key that can read the Nautilus repositories.
-  The tap and the [Bridge](https://github.com/manuelstolze/nautilus-bridge) and
-  [Library](https://github.com/manuelstolze/nautilus-library) repositories are
-  private, so some links in this guide open only with that access.
 - **Your code host's command line**, logged in: `gh auth login` for GitHub or
   `glab auth login` for GitLab. Agents open merge requests with it.
 - **Claude Code**, logged in, so that `claude auth status` reports
@@ -52,10 +48,10 @@ To use Pi instead of Claude Code, see the Bridge's
 
 ## Install
 
-Tap over SSH, trust the tap, and install the five formulas:
+Tap the public repository, trust the tap, and install the five formulas:
 
 ```sh
-brew tap manuelstolze/nautilus ssh://git@github.com/manuelstolze/homebrew-nautilus.git
+brew tap manuelstolze/nautilus
 brew trust --tap manuelstolze/nautilus
 brew install nautilus-bridge nautilus-charts nautilus-logbook nautilus-library nautilus-lookout
 ```

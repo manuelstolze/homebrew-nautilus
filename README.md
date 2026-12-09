@@ -16,10 +16,10 @@ Each command runs on Homebrew's `node@26`, whatever Node your shell has active.
 
 ## Install
 
-You need SSH access to GitHub for the tap and the module repositories.
+Install the public tap and trust it before installing the formulas:
 
 ```sh
-brew tap manuelstolze/nautilus ssh://git@github.com/manuelstolze/homebrew-nautilus.git
+brew tap manuelstolze/nautilus
 brew trust --tap manuelstolze/nautilus
 brew install nautilus-bridge nautilus-charts nautilus-logbook nautilus-library nautilus-lookout
 ```
@@ -87,8 +87,9 @@ brew reinstall nautilus-logbook
 brew test nautilus-logbook
 ```
 
-`scripts/bump` fails without changes when the tag does not exist, and prints
-`unchanged` when the formula is already at that tag.
+`scripts/bump` pins the downloaded release tarball by its SHA-256 checksum. It
+fails without changes when the tag does not download, and prints `unchanged`
+when the formula is already at that tag.
 
 Where `brew test` cannot install its gems, run the same check directly and
 compare the version with the formula's:

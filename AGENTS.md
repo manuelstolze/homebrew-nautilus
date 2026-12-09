@@ -2,8 +2,8 @@
 
 ## Purpose
 
-This private Homebrew tap installs the five Nautilus modules from checked release
-tags, outside any checkout. It is an install route, not a public release.
+This Homebrew tap installs the five Nautilus modules from checked release
+tarballs, outside any checkout. It is an install route, not a public release.
 
 ## Layout
 
@@ -12,7 +12,7 @@ tags, outside any checkout. It is an install route, not a public release.
   one-line caveat that points to `docs/getting-started.md` on `main`.
 - `docs/getting-started.md`: the guide from `brew install` to a first specified
   change, for macOS only.
-- `scripts/bump`: pins a formula to a release tag manually.
+- `scripts/bump`: pins a formula to a release tarball by its SHA-256 checksum.
 - `scripts/receive-bump`: checks a release notice and updates the shared bump PR.
 - `scripts/check-compat`: checks version requirements for installed commands.
 - `.github/workflows/bump.yml`: receives module release notices.
@@ -24,11 +24,12 @@ tags, outside any checkout. It is an install route, not a public release.
 1. A module release notice starts `scripts/receive-bump`. It adds one commit to
    the shared `build/bump-formulas` branch and opens or updates one pull request.
    Review and merge the pull request yourself; no workflow merges it.
-2. The workflows use `NAUTILUS_TAP_TOKEN`. The tap needs Contents and Pull
-   requests read/write access. The module repositories need Contents read access
-   so CI can fetch their sources. The current token grants Contents and Pull
-   requests read/write on all six selected repositories, plus Metadata read, and
-   is stored as `NAUTILUS_TAP_TOKEN` in the tap and each module repository.
+2. The bump workflow uses `NAUTILUS_TAP_TOKEN` to push and open pull requests.
+   The tap needs Contents and Pull requests read/write access. CI fetches public
+   module release tarballs without a read token. The current token grants
+   Contents and Pull requests read/write on all six selected repositories, plus
+   Metadata read, and is stored as `NAUTILUS_TAP_TOKEN` in the tap and each
+   module repository.
 3. For a manual bump, first run `scripts/check-compat`, then
    `scripts/bump <formula> <tag>` with an explicit tag. Never pick the highest
    version number: tags from before the restart at `v0.1.0` are higher.
