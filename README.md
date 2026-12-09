@@ -29,6 +29,16 @@ not needed.
 
 Next, set up your records and deck with the [getting-started guide](docs/getting-started.md).
 
+## Switch an existing tap
+
+If your tap uses SSH, you can switch it to the public HTTPS remote:
+
+```sh
+brew tap --custom-remote manuelstolze/nautilus https://github.com/manuelstolze/homebrew-nautilus
+```
+
+Keeping the SSH remote also still works. Switching is optional.
+
 ## Update
 
 ```sh
