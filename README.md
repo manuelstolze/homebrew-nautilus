@@ -66,6 +66,24 @@ rm ~/.local/bin/{bridge,charts,logbook,library,lookout}
 Then [install](#install), open a new shell, and run `bridge deck init` so the
 deck links point at the installed Bridge.
 
+## How a PR lands
+
+For a formula PR, wait until the `tests` check passes, then ask the change owner
+to add the `pr-pull` label. The bottle checksums exist only after CI builds the
+bottles. The merge button cannot add the commit that records those checksums.
+
+The `pr-pull` label starts the publish workflow. It uploads the bottles, adds or
+updates each formula's `bottle do` block, pushes that commit to `main`, and
+closes the PR. The PR shows as closed by the workflow, and its commits are on
+`main`. Do not merge a formula PR with the merge button.
+
+If publishing fails, fix the cause, then remove and re-add `pr-pull`, or run
+`gh workflow run publish.yml -f pull_request=<N>`. The workflow leaves a failed
+PR open. PRs that do not change a formula still land with the merge button.
+
+On macOS 26 or newer with Apple Silicon, Homebrew pours a bottle. Older macOS
+versions and Intel Macs build from source.
+
 ## Bump a release
 
 ### Automatic bumps
@@ -73,8 +91,10 @@ deck links point at the installed Bridge.
 A module release sends a notice to this tap. The `bump.yml` workflow runs
 `scripts/receive-bump` and opens or updates one shared pull request with the
 formula bumps. CI checks whether the installed module versions meet their
-declared requirements. Review the pull request and merge it yourself; no
-workflow merges it.
+declared requirements. The `tests` workflow builds bottles for changed formulas
+and keeps them as artifacts. `scripts/bump` removes an old `bottle do` block
+when it changes a formula's version. After checks pass, ask the change owner to
+add `pr-pull`; do not merge the formula PR with the merge button.
 
 The bump workflow uses the `NAUTILUS_TAP_TOKEN` secret to push and open pull
 requests. Module repositories also use it to send release notices. The tap needs
@@ -109,4 +129,5 @@ compare the version with the formula's:
 "$(brew --prefix)/bin/logbook" --version --json
 ```
 
-Then commit, push, merge, and run `brew upgrade` on each machine.
+Then commit and push the formula PR. After its checks pass, ask the change
+owner to add `pr-pull`; run `brew upgrade` on each machine after it lands.
