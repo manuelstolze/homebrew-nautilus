@@ -81,6 +81,11 @@ If publishing fails, fix the cause, then remove and re-add `pr-pull`, or run
 `gh workflow run publish.yml -f pull_request=<N>`. The workflow leaves a failed
 PR open. PRs that do not change a formula still land with the merge button.
 
+If a formula PR was merged with the merge button, its formula is on `main`
+without a bottle. Run `gh workflow run publish.yml -f pull_request=<N> -f merged=true`.
+It downloads the bottles from the PR's `tests` run, adds the `bottle do` block,
+and pushes it to `main`.
+
 On macOS 26 or newer with Apple Silicon, Homebrew pours a bottle. Older macOS
 versions and Intel Macs build from source.
 
