@@ -49,10 +49,10 @@ You need:
   ```
 
   Claude then does not stop new worktrees at its trust question; see
-  [Claude and repository trust](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/herdr-setup.md#claude-and-repository-trust).
+  [Claude and repository trust](https://github.com/manuelstolze/nautilus-bridge/blob/main/guide/herdr-setup.md#claude-and-repository-trust).
 
 To use Pi instead of Claude Code, see the Bridge's
-[Herdr setup](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/herdr-setup.md#harness-models).
+[Herdr setup](https://github.com/manuelstolze/nautilus-bridge/blob/main/guide/herdr-setup.md#harness-models).
 
 ## Install
 
@@ -155,7 +155,7 @@ cd ~/nautilus
 
 Start every agent session in the deck: run `claude` (or `pi`) from this folder.
 The deck links the Bridge's skills, such as `bridge-specify`, where the harness
-finds them; see [The deck](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/structure.md#the-deck).
+finds them; see [The deck](https://github.com/manuelstolze/nautilus-bridge/blob/main/guide/changes.md#the-deck).
 
 ## Add your first repository
 
@@ -226,15 +226,15 @@ bridge specify shop-storefront --readiness
 The session drafts a specification and a plan from the Lookout's missing checks,
 and records them in your volume. You approve the specification and plan, then
 the task list. Only then can an agent implement the change. See
-[The life of a change](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/overview.md#the-life-of-a-change).
+[The life of a change](https://github.com/manuelstolze/nautilus-bridge/blob/main/guide/overview.md#the-life-of-a-change).
 
 ## To delegate
 
 This section is optional: every step above works without Herdr. To hand an
 approved change to an agent that implements it in its own worktree, install
 [Herdr](https://herdr.dev) and run your session in the deck inside it. See the
-Bridge's [Herdr setup](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/herdr-setup.md)
-and [delegate](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/delegate.md).
+Bridge's [Herdr setup](https://github.com/manuelstolze/nautilus-bridge/blob/main/guide/herdr-setup.md)
+and [delegate](https://github.com/manuelstolze/nautilus-bridge/blob/main/guide/delegate.md).
 
 ## Second machine
 
@@ -265,16 +265,16 @@ charts set shop-storefront --catalog work --local-path ~/code/shop-storefront
 Agents claim changes under the machine's name, the lowercased host name. When
 that is not the name you want, set `NAUTILUS_MACHINE` in your shell profile, for
 example `export NAUTILUS_MACHINE=laptop`; see the Bridge's
-[environment variables](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/operations.md#environment-variables).
+[environment variables](https://github.com/manuelstolze/nautilus-bridge/blob/main/guide/operations.md#environment-variables).
 
 ## Where to go next
 
 Each module's repository and docs explain it in depth:
 
 - [nautilus-bridge](https://github.com/manuelstolze/nautilus-bridge): the
-  [overview](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/overview.md)
+  [overview](https://github.com/manuelstolze/nautilus-bridge/blob/main/guide/overview.md)
   of the whole stack and the
-  [operations](https://github.com/manuelstolze/nautilus-bridge/blob/main/docs/operations.md)
+  [operations](https://github.com/manuelstolze/nautilus-bridge/blob/main/guide/operations.md)
   guide.
 - [nautilus-charts](https://github.com/manuelstolze/nautilus-charts): the
   [getting started](https://github.com/manuelstolze/nautilus-charts/blob/main/docs/getting-started.md)
