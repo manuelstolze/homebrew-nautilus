@@ -1,8 +1,8 @@
 class NautilusCharts < Formula
   desc "Catalog of repositories, systems, and their dependencies"
   homepage "https://github.com/manuelstolze/nautilus-charts"
-  url "https://github.com/manuelstolze/nautilus-charts/archive/refs/tags/v0.1.2.tar.gz"
-  sha256 "ac548d84b4b37b431faa1f5f0f91b0848e5d3470397792e4319a4d65da8a3092"
+  url "https://github.com/manuelstolze/nautilus-charts/archive/refs/tags/v0.1.3.tar.gz"
+  sha256 "842ea8ee594f03838f6198f7a911b07b2875fcef215b4f60d2e8440f5d8b1b8b"
   license "MIT"
 
   depends_on "node@26"

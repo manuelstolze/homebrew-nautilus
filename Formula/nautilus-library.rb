@@ -1,8 +1,8 @@
 class NautilusLibrary < Formula
   desc "Short, approved entries about what the owner has learned"
   homepage "https://github.com/manuelstolze/nautilus-library"
-  url "https://github.com/manuelstolze/nautilus-library/archive/refs/tags/v0.1.2.tar.gz"
-  sha256 "255644faadd2d477f92186d4dc7f31a0b969b8856458492b1646df0cf16c0899"
+  url "https://github.com/manuelstolze/nautilus-library/archive/refs/tags/v0.1.5.tar.gz"
+  sha256 "e22ece207b441335179d5fb832f63d71ad91247fd09eb1988b1f5659bcbee53c"
   license "MIT"
 
   depends_on "node@26"
